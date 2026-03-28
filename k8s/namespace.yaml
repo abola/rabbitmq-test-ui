@@ -1,0 +1,5 @@
+# Namespace already exists (rabbitmq), this is for reference
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rabbitmq

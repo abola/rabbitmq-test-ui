@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq-ui
+  namespace: rabbitmq
+  labels:
+    app: rabbitmq-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq-ui
+  template:
+    metadata:
+      labels:
+        app: rabbitmq-ui
+    spec:
+      serviceAccountName: rabbitmq-ui-sa
+      containers:
+        - name: rabbitmq-ui
+          image: rabbitmq-ui:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+              name: http
+          envFrom:
+            - configMapRef:
+                name: rabbitmq-ui-config
+            - secretRef:
+                name: rabbitmq-ui-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
